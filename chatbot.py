@@ -29,9 +29,20 @@ prompt_template_name=PromptTemplate(
 #Here we have input template in LLM
 from langchain_classic.chains import LLMChain
 
-chain = prompt_template_name | llm
-response = chain.invoke({"Cuisine": "Mexican"})
+name_chain = prompt_template_name | llm
+response = name_chain.invoke({"Cuisine": "Mexican"})
 # print(response)
 
+prompt_template_items=PromptTemplate(
+    input_variables=['Restaurant_Name'],
+    template="Suggest Some items for {Restaurant_Name}. Return it as comma space"
+)
 
+food_item_chain=LLMChain(llm=llm, prompt=prompt_template_items)
+
+from langchain_classic.chains import SimpleSequentialChain
 #Here we will create Sequential chain where input of one component is output of previous one 
+
+chain=SimpleSequentialChain(chains = [name_chain,food_item_chain])
+response=chain.invoke({"Cuisine":"Indian"})
+print(response)
