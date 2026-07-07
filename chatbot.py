@@ -18,31 +18,36 @@ llm = ChatGoogleGenerativeAI(
 # )
 
 from langchain_core.prompts import PromptTemplate
+from langchain_core.output_parsers import StrOutputParser
 
-prompt_template_name=PromptTemplate(
-    input_variables=['Cuisine'],
-    template="I want to open new restaurant for {Cuisine}. Suggest me names"
+parser = StrOutputParser()
+
+prompt1 = PromptTemplate(
+    input_variables=["Cuisine"],
+    template="""
+Suggest exactly ONE restaurant name for {Cuisine}.
+Return only the restaurant name.
+"""
 )
 
-# prompt_template_name.format(Cuisine="Italian")
-
-#Here we have input template in LLM
-from langchain_classic.chains import LLMChain
-
-name_chain = prompt_template_name | llm
-response = name_chain.invoke({"Cuisine": "Mexican"})
-# print(response)
-
-prompt_template_items=PromptTemplate(
-    input_variables=['Restaurant_Name'],
-    template="Suggest Some items for {Restaurant_Name}. Return it as comma space"
+prompt2 = PromptTemplate(
+    input_variables=["Restaurant_Name"],
+    template="""
+Suggest 10 menu items for {Restaurant_Name}.
+Return them as comma-separated values.
+"""
 )
 
-food_item_chain=LLMChain(llm=llm, prompt=prompt_template_items)
+chain = (
+    prompt1
+    | llm
+    | parser
+    | (lambda restaurant: {"Restaurant_Name": restaurant})
+    | prompt2
+    | llm
+    | parser
+)
 
-from langchain_classic.chains import SimpleSequentialChain
-#Here we will create Sequential chain where input of one component is output of previous one 
+response = chain.invoke({"Cuisine": "Indian"})
 
-chain=SimpleSequentialChain(chains = [name_chain,food_item_chain])
-response=chain.invoke({"Cuisine":"Indian"})
 print(response)
