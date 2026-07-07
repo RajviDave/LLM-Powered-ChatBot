@@ -50,12 +50,17 @@ food_chain = (
     | parser
 )
 
-restaurant = name_chain.invoke({"Cuisine": "Indian"})
+def generate_restaurant(cuisine):
+    restaurant = name_chain.invoke({"Cuisine": cuisine})
 
-menu = food_chain.invoke({
-    "Restaurant_Name": restaurant
-})
+    menu = food_chain.invoke({
+        "Restaurant_Name": restaurant
+    })
 
-print("Restaurant:", restaurant)
-print("Menu:")
-print(menu)
+    return {
+        "restaurant_name": restaurant,
+        "menu_items": menu.split(",")
+    }
+
+if __name__=="__main__":
+    print(generate_restaurant("Indian"))
