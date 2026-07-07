@@ -22,7 +22,7 @@ from langchain_core.output_parsers import StrOutputParser
 
 parser = StrOutputParser()
 
-prompt1 = PromptTemplate(
+prompt_template_name = PromptTemplate(
     input_variables=["Cuisine"],
     template="""
 Suggest exactly ONE restaurant name for {Cuisine}.
@@ -30,7 +30,7 @@ Return only the restaurant name.
 """
 )
 
-prompt2 = PromptTemplate(
+prompt_template_items = PromptTemplate(
     input_variables=["Restaurant_Name"],
     template="""
 Suggest 10 menu items for {Restaurant_Name}.
@@ -38,16 +38,24 @@ Return them as comma-separated values.
 """
 )
 
-chain = (
-    prompt1
-    | llm
-    | parser
-    | (lambda restaurant: {"Restaurant_Name": restaurant})
-    | prompt2
+name_chain = (
+    prompt_template_name
     | llm
     | parser
 )
 
-response = chain.invoke({"Cuisine": "Indian"})
+food_chain = (
+    prompt_template_items
+    | llm
+    | parser
+)
 
-print(response)
+restaurant = name_chain.invoke({"Cuisine": "Indian"})
+
+menu = food_chain.invoke({
+    "Restaurant_Name": restaurant
+})
+
+print("Restaurant:", restaurant)
+print("Menu:")
+print(menu)
