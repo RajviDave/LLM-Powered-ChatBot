@@ -12,8 +12,21 @@ llm = ChatGoogleGenerativeAI(
     google_api_key=google_api_key
 )
 
-response = llm.invoke(
-    "I want to open a restaurant for Italian food. Suggest me 5 names"
+#this is one way but in langchain there is dedictaed templete called promtTemplate
+# response = llm.invoke(
+#     "I want to open a restaurant for Italian food. Suggest me 5 names"
+# )
+
+from langchain_core.prompts import PromptTemplate
+
+prompt_template_name=PromptTemplate(
+    input_variable=['Cuisine'],
+    template="I want to open new restaurant for {Cuisine}. Suggest me names"
 )
 
-print(response.content)
+# prompt_template_name.format(Cuisine="Italian")
+
+from langchain_classic.chains import LLMChain
+
+chain = LLMChain(llm=llm, promt=prompt_template_name)
+chain.run("Mexican")
