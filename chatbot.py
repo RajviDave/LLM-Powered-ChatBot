@@ -13,7 +13,7 @@ llm = ChatGoogleGenerativeAI(
 )
 
 response = llm.invoke(
-    "I want to open a restaurant for Indian food. Suggest some names."
+    "I want to open a restaurant for Italian food. Suggest me 5 names"
 )
 
 print(response.content)
