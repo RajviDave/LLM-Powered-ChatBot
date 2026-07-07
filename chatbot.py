@@ -20,13 +20,18 @@ llm = ChatGoogleGenerativeAI(
 from langchain_core.prompts import PromptTemplate
 
 prompt_template_name=PromptTemplate(
-    input_variable=['Cuisine'],
+    input_variables=['Cuisine'],
     template="I want to open new restaurant for {Cuisine}. Suggest me names"
 )
 
 # prompt_template_name.format(Cuisine="Italian")
 
+#Here we have input template in LLM
 from langchain_classic.chains import LLMChain
 
-chain = LLMChain(llm=llm, promt=prompt_template_name)
-chain.run("Mexican")
+chain = prompt_template_name | llm
+response = chain.invoke({"Cuisine": "Mexican"})
+# print(response)
+
+
+#Here we will create Sequential chain where input of one component is output of previous one 
